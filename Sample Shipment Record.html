@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>物料返台明細管理</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #d8e0ea;
+      --border-strong: #b9c5d4;
+      --text: #182230;
+      --text-muted: #526071;
+      --primary: #0f4c81;
+      --primary-hover: #0b3a63;
+      --primary-soft: #e8f1f8;
+      --danger: #c62828;
+      --danger-soft: #fdecec;
+      --success: #1b7a46;
+      --success-soft: #e8f7ee;
+      --radius: 8px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* App Top Banner Header */
+    .app-header {
+      background: linear-gradient(135deg, #0f4c81 0%, #165d9c 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-header-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .app-header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .app-header .badge {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .save-status {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    /* Pinned Top Date & Form Switcher Bar */
+    .date-bar {
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .date-bar-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .date-picker-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .date-picker-group label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .date-picker-group input[type="date"],
+    .date-picker-group select {
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .date-picker-group select {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+
+    .date-picker-group input[type="date"]:focus,
+    .date-picker-group select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.16);
+    }
+
+    .date-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .date-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .active-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid #b7e4c7;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar-left,
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .print-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .print-select {
+      padding: 6px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+
+    button:active {
+      transform: translateY(0.5px);
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    button.btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    button.btn-danger {
+      color: var(--danger);
+      border-color: #f3c4c4;
+      background: var(--surface);
+    }
+
+    button.btn-danger:hover {
+      background: var(--danger-soft);
+      border-color: #e59a9a;
+    }
+
+    button.btn-sm {
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 5px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+    }
+
+    .card-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Add Item Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.6fr 0.7fr 0.9fr 0.9fr 1.5fr;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-field label .req {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    .form-field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .form-field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.14);
+    }
+
+    .form-footer {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .form-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Main Manifest Sheet */
+    .sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .sheet-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--primary);
+      margin-bottom: 18px;
+    }
+
+    .sheet-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.04em;
+    }
+
+    .sheet-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Header Info Grid */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .meta-field {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .meta-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .meta-field input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .meta-field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.14);
+    }
+
+    .meta-date-display {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      padding: 5px 2px;
+    }
+
+    .meta-total {
+      background: var(--primary-soft);
+      border-color: #c5d9ec;
+    }
+
+    .meta-total-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.3;
+      padding: 3px 0;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+      font-size: 13.5px;
+    }
+
+    thead th {
+      background: #edf2f7;
+      color: var(--text);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border-strong);
+      border-right: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    thead th:last-child {
+      border-right: none;
+    }
+
+    tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      vertical-align: middle;
+      word-break: break-word;
+    }
+
+    tbody td:last-child {
+      border-right: none;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fafcfe;
+    }
+
+    tbody tr:hover {
+      background: #f1f6fb;
+    }
+
+    tbody tr.editing-row {
+      background: #fffdf2;
+    }
+
+    tbody tr.db-active-row {
+      background: #eaf3fb;
+    }
+
+    .col-index {
+      width: 56px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .col-name {
+      min-width: 220px;
+      font-weight: 600;
+    }
+
+    .col-material {
+      min-width: 150px;
+    }
+
+    .col-qty {
+      width: 78px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .col-provider {
+      width: 92px;
+    }
+
+    .col-recipient {
+      width: 92px;
+    }
+
+    .col-note {
+      min-width: 150px;
+    }
+
+    .col-actions {
+      width: 168px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .inline-input {
+      width: 100%;
+      min-width: 60px;
+      padding: 5px 7px;
+      border: 1px solid var(--primary);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 13px;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .inline-input.qty-input {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 28px 12px;
+    }
+
+    /* Database Section */
+    .db-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .db-stat-box {
+      min-width: 200px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .db-stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .db-stat-value {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .db-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .db-search {
+      flex: 1 1 280px;
+      max-width: 440px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .db-search:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.14);
+    }
+
+    .db-date-cell {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .db-num-cell {
+      font-family: var(--font-mono);
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .db-time-cell {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #182230;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 9999;
+      max-width: 380px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .print-footer,
+    .batch-print-area {
+      display: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 10px;
+      }
+      .sheet {
+        padding: 14px;
+      }
+      .meta-grid,
+      .form-grid,
+      .db-stats {
+        grid-template-columns: 1fr;
+      }
+      .toolbar,
+      .date-bar {
+        padding: 10px 12px;
+      }
+      .sheet-title,
+      .app-header-title {
+        font-size: 19px;
+      }
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        font-size: 12px;
+        color: #000000;
+      }
+
+      .container {
+        max-width: none;
+        gap: 0;
+      }
+
+      .no-print,
+      .col-actions,
+      .toast {
+        display: none !important;
+      }
+
+      .sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+
+      .sheet-header {
+        border-bottom: 2px solid #000000;
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+      }
+
+      .sheet-title {
+        font-size: 20px;
+        color: #000000;
+      }
+
+      .meta-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .meta-field {
+        background: #ffffff !important;
+        border: 1px solid #666666;
+        padding: 6px 8px;
+      }
+
+      .meta-field input {
+        border: none;
+        padding: 2px 0;
+        background: transparent;
+        font-size: 13px;
+        color: #000000;
+        -webkit-appearance: none;
+        appearance: none;
+      }
+
+      .meta-date-display {
+        font-size: 14px;
+        color: #000000;
+        padding: 2px 0;
+      }
+
+      .meta-total-value {
+        color: #000000;
+        font-size: 15px;
+      }
+
+      .table-wrap {
+        overflow: visible;
+        border: 1px solid #333333;
+        border-radius: 0;
+      }
+
+      table {
+        min-width: 0;
+        width: 100%;
+        font-size: 11.5px;
+      }
+
+      thead th {
+        background: #efefef !important;
+        color: #000000;
+        border-color: #333333;
+        padding: 7px 6px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      tbody td {
+        border-color: #666666;
+        padding: 6px 6px;
+        color: #000000;
+      }
+
+      tbody tr:nth-child(even) {
+        background: #ffffff;
+      }
+
+      .print-footer {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 18px;
+        padding-top: 10px;
+        border-top: 1px dashed #888888;
+        font-size: 11px;
+        color: #333333;
+      }
+
+      body.printing-all .container {
+        display: none !important;
+      }
+
+      body.printing-all .batch-print-area {
+        display: block !important;
+      }
+
+      .print-sheet-page {
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .print-sheet-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+  <style id="dynamicPrintStyle">@page { size: A4 landscape; margin: 12mm; }</style>
+</head>
+<body>
+  <div class="container">
+    <!-- App Header Banner -->
+    <header class="app-header no-print">
+      <h1 class="app-header-title">物料返台明細管理</h1>
+      <div class="app-header-meta">
+        <span class="badge">離線本機版 · localStorage 自動儲存</span>
+        <span id="saveStatus" class="save-status">已載入資料</span>
+      </div>
+    </header>
+
+    <!-- Pinned Top Date & Form Switcher -->
+    <section class="date-bar no-print" aria-label="預計寄出日期與表單切換">
+      <div class="date-bar-main">
+        <div class="date-picker-group">
+          <label for="shipDate">預計寄出日期</label>
+          <input type="date" id="shipDate" />
+        </div>
+        <div class="date-picker-group">
+          <label for="quickDateSelect">快速切換表單</label>
+          <select id="quickDateSelect" aria-label="快速切換已儲存表單"></select>
+        </div>
+        <span class="date-hint">※ 變更為新日期會自動建立該日期的獨立表單並存入資料庫</span>
+      </div>
+      <div class="date-bar-right">
+        <span id="activeFormBadge" class="active-pill">目前表單：2026-12-11</span>
+        <button type="button" id="btnDuplicateForm" class="btn-sm">複製此表單到新日期</button>
+      </div>
+    </section>
+
+    <!-- Top Action Toolbar -->
+    <div class="toolbar no-print">
+      <div class="toolbar-left">
+        <button type="button" id="btnUndo" title="回復上一個指令 (Ctrl+Z)" aria-label="回復上一個指令" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7v6h6"></path>
+            <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+          </svg>
+          <span>回復上一步</span>
+        </button>
+      </div>
+      <div class="toolbar-actions">
+        <div class="print-controls">
+          <select id="printOrientation" class="print-select" title="選擇列印紙張方向" aria-label="列印紙張方向">
+            <option value="landscape" selected>A4 橫式列印</option>
+            <option value="portrait">A4 直式列印</option>
+          </select>
+          <button type="button" id="btnPrint" class="btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span>列印本表單</span>
+          </button>
+        </div>
+        <button type="button" id="btnExportCsv">匯出本表單 CSV（支援 Excel，含 UTF-8 BOM）</button>
+        <button type="button" id="btnCopyText">複製純文字/表格</button>
+      </div>
+    </div>
+
+    <!-- Add New Item Form (Top) -->
+    <section class="card no-print" aria-label="新增項目表單">
+      <div class="card-header-row">
+        <h2 class="card-title">新增物料項目</h2>
+        <span id="addFormTargetDate" class="badge">寫入表單：2026-12-11</span>
+      </div>
+      <form id="addItemForm" autocomplete="off">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="inputName">名稱<span class="req">*</span></label>
+            <input type="text" id="inputName" placeholder="請輸入料號與品名（保留原始字串）" required />
+          </div>
+          <div class="form-field">
+            <label for="inputMaterial">主要材質</label>
+            <input type="text" id="inputMaterial" placeholder="例如：ABS / PC+ABS" />
+          </div>
+          <div class="form-field">
+            <label for="inputQty">數量<span class="req">*</span></label>
+            <input type="number" id="inputQty" min="1" step="1" value="1" required />
+          </div>
+          <div class="form-field">
+            <label for="inputProvider">提供者</label>
+            <input type="text" id="inputProvider" placeholder="例如：winner" />
+          </div>
+          <div class="form-field">
+            <label for="inputRecipient">收件人</label>
+            <input type="text" id="inputRecipient" placeholder="例如：Frank" />
+          </div>
+          <div class="form-field">
+            <label for="inputNote">備注</label>
+            <input type="text" id="inputNote" placeholder="例如：改模試模樣品" />
+          </div>
+        </div>
+        <div class="form-footer">
+          <span class="form-hint">提示：「名稱」欄位將完整保留原始字串，不會自動補底線或改變大小寫。</span>
+          <button type="submit" class="btn-primary">新增至明細</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Printable Manifest Sheet -->
+    <main class="sheet">
+      <div class="sheet-header">
+        <div class="sheet-title-wrap">
+          <h2 class="sheet-title">樣品物料返台明細</h2>
+          <div class="sheet-subtitle">Sample Material Return Manifest</div>
+        </div>
+        <button type="button" id="btnPrintSheet" class="btn-primary no-print">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>列印此份明細</span>
+        </button>
+      </div>
+
+      <!-- Editable Header Info -->
+      <section class="meta-grid" aria-label="表頭資訊">
+        <div class="meta-field">
+          <label>預計寄出日期</label>
+          <div id="sheetDateDisplay" class="meta-date-display">2026-12-11</div>
+        </div>
+        <div class="meta-field">
+          <label for="trackingInfo">快遞公司 / 單號</label>
+          <input type="text" id="trackingInfo" placeholder="例如：SF 順豐 / DHL 單號" />
+        </div>
+        <div class="meta-field">
+          <label for="totalBoxes">總箱數</label>
+          <input type="number" id="totalBoxes" min="0" step="1" placeholder="請輸入箱數" />
+        </div>
+        <div class="meta-field meta-total">
+          <label>總件數（自動加總）</label>
+          <div id="totalPieces" class="meta-total-value">0 pcs</div>
+        </div>
+      </section>
+
+      <!-- Material Details Table (Fixed 8 Columns) -->
+      <section class="table-wrap" aria-label="物料明細表格">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-index">序號</th>
+              <th class="col-name">名稱</th>
+              <th class="col-material">主要材質</th>
+              <th class="col-qty">數量</th>
+              <th class="col-provider">提供者</th>
+              <th class="col-recipient">收件人</th>
+              <th class="col-note">備注</th>
+              <th class="col-actions no-print">操作</th>
+            </tr>
+          </thead>
+          <tbody id="manifestBody"></tbody>
+        </table>
+      </section>
+
+      <div class="print-footer">
+        <span>製表人簽核：____________________</span>
+        <span>收件確認：____________________</span>
+        <span id="printTimestamp"></span>
+      </div>
+    </main>
+
+    <!-- Integrated Multi-Date Manifest Database -->
+    <section class="card no-print" aria-label="返台明細表單資料庫">
+      <div class="card-header-row">
+        <h2 class="card-title">返台明細表單資料庫（依預計寄出日期整合）</h2>
+        <div class="toolbar-actions">
+          <button type="button" id="btnPrintAllForms" class="btn-primary">列印全部表單</button>
+          <button type="button" id="btnExportAllCsv">匯出全部資料庫 CSV</button>
+          <button type="button" id="btnBackupJson">備份資料庫 (JSON)</button>
+          <button type="button" id="btnImportJson">匯入備份 (JSON)</button>
+          <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none" />
+        </div>
+      </div>
+
+      <div class="db-stats">
+        <div class="db-stat-box">
+          <span class="db-stat-label">資料庫表單總數</span>
+          <span id="dbFormCount" class="db-stat-value">0 份</span>
+        </div>
+      </div>
+
+      <div class="db-toolbar">
+        <input
+          type="search"
+          id="dbSearchInput"
+          class="db-search"
+          placeholder="搜尋資料庫（可輸入日期、快遞單號、料號名稱、材質、提供者、收件人或備注）"
+        />
+        <span id="dbFilterHint" class="form-hint"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>預計寄出日期</th>
+              <th>快遞公司 / 單號</th>
+              <th style="text-align:right;">品項數</th>
+              <th style="text-align:right;">總箱數</th>
+              <th style="text-align:right;">總件數</th>
+              <th>最後更新時間</th>
+              <th style="text-align:center;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="dbTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="batchPrintArea" class="batch-print-area" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DB_STORAGE_KEY = "sample_return_manifest_db_v2";
+      const LEGACY_STORAGE_KEY = "sample_return_manifest_v1";
+      const DEFAULT_DATE = "2026-12-09";
+      const DEFAULT_DATE_1211 = "2026-12-11";
+      const DEFAULT_TITLE = "樣品物料返台明細";
+
+      const DEFAULT_ITEMS_1209 = [
+        { name: "13-A2D1000002A5_上模組下蓋", material: "ABS / PC+ABS", qty: 2, provider: "winner", recipient: "Frank", note: "改模試模樣品" },
+        { name: "13-AAA1000003A3_出紙托盤座", material: "ABS / PC+ABS", qty: 2, provider: "winner", recipient: "Frank", note: "改模試模樣品" },
+        { name: "13-B6A2000036A0_旋轉座_左", material: "POM / ABS", qty: 2, provider: "winner", recipient: "Frank", note: "改模試模樣品" },
+        { name: "13-B6A2000035A0_旋轉座_右", material: "POM / ABS", qty: 2, provider: "winner", recipient: "Frank", note: "改模試模樣品" },
+        { name: "13-B5A1000058A0_USB保護支撐架", material: "ABS / PC+ABS", qty: 2, provider: "winner", recipient: "Milton", note: "模具晒紋試模樣品" },
+        { name: "13-A9A1000009A4_掀蓋", material: "ABS / PC+ABS", qty: 1, provider: "winner", recipient: "Milton", note: "模具修整T2樣品" },
+        { name: "螺絲CM4*6", material: "碳鋼 / 不鏽鋼 (鍍鋅)", qty: 20, provider: "Ekin", recipient: "Jason", note: "HA1010鍍鋅樣品" },
+        { name: "VHB 5909双面胶", material: "壓克力泡棉 (3M VHB)", qty: 10, provider: "Ekin", recipient: "Jason", note: "HA1010樣品" },
+        { name: "Type-C USB Cable线", material: "PVC / 銅線", qty: 4, provider: "Ekin", recipient: "Alvin", note: "HA1010樣品" },
+        { name: "15-11AE00000040_靜電刷", material: "碳纖維 / 導電纖維 + 鋁背膠", qty: 5, provider: "Ekin", recipient: "Frank", note: "樣品" },
+        { name: "13-A2A1000026C5下模組下蓋", material: "ABS / PC+ABS", qty: 1, provider: "winner", recipient: "Ben", note: "CE4010基座前模裂紋樣品" }
+      ];
+
+      const DEFAULT_ITEMS_1211 = [
+        { name: "B32010按键铭板贴纸", material: "", qty: 5, provider: "Ekin", recipient: "Elsa", note: "样品确认 (5pcs)" },
+        { name: "filmscan系列机种新迅色板6套", material: "", qty: 36, provider: "winner", recipient: "Eric/Elsa", note: "三恒射出模具移模新迅，新迅色板 (6*6=36PCS)" },
+        { name: "13-B3A2000046A1正齒輪", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "CD1010移模祥越试模样品" },
+        { name: "13-B4A2000014A1 摩擦輪固定軸套", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "CD1010移模祥越试模样品" },
+        { name: "13-B4A2000020A2 塑膠軸承", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "CD1010移模祥越试模样品" },
+        { name: "13-B5A2000017A1 摩擦輪固定架", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "CD1010移模祥越试模样品" },
+        { name: "13-B5A2000018A1 摩擦輪固定架", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "CD1010移模祥越试模样品" },
+        { name: "13-B5A2000019A1 壓付架", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "CD1010移模祥越试模样品" },
+        { name: "13-B8A2000004A1 摩擦輪固定架蓋板", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "CD1010移模祥越试模样品" },
+        { name: "21-CD1010002814 齒輪（皮帶輪/惰輪）鉚蓋加工", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "CD1010移模祥越试模样品" },
+        { name: "21-CD1010002824 齒輪(皮帶輪/惰輪)鉚蓋加工", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "CD1010移模祥越试模样品" },
+        { name: "21-CD1010002844 齒輪(皮帶輪/惰輪)鉚蓋加工", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "CD1010移模祥越试模样品" },
+        { name: "15-B5A500000140_下滑軌左固定座", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "HA1010设变改模试模样品" },
+        { name: "15-B5A500000130_下滑軌右固定座", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "HA1010设变改模试模样品" },
+        { name: "13-B5A1000057A0_防塵門固定架", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "HA1010设变改模试模样品" },
+        { name: "13-A2A1000052A0_下模組下蓋", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "HA1010设变改模试模样品" },
+        { name: "13-A1A1000074A0_下模組上蓋", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "HA1010设变改模试模样品" },
+        { name: "13-A1A1000073A0_上模組上蓋", material: "", qty: 2, provider: "winner", recipient: "Jason", note: "HA1010设变改模试模样品" },
+        { name: "B32010明威达色板429U和coolgray 1C两套", material: "", qty: 12, provider: "winner", recipient: "Milton", note: "B32010色板 (2*6=12PCS)" },
+        { name: "B32010迪敦色板429U和coolgray 1C两套", material: "", qty: 12, provider: "winner", recipient: "Milton", note: "B32010色板 (2*6=12PCS)" }
+      ];
+
+      // Database State
+      let db = {
+        activeDate: DEFAULT_DATE_1211,
+        forms: {}
+      };
+      let editingIndex = null;
+      let toastTimer = null;
+      const MAX_HISTORY = 50;
+      const historyStack = [];
+      let headerSnapshotArmed = true;
+
+      // DOM References
+      const els = {
+        shipDate: document.getElementById("shipDate"),
+        quickDateSelect: document.getElementById("quickDateSelect"),
+        activeFormBadge: document.getElementById("activeFormBadge"),
+        addFormTargetDate: document.getElementById("addFormTargetDate"),
+        sheetDateDisplay: document.getElementById("sheetDateDisplay"),
+        trackingInfo: document.getElementById("trackingInfo"),
+        totalBoxes: document.getElementById("totalBoxes"),
+        totalPieces: document.getElementById("totalPieces"),
+        manifestBody: document.getElementById("manifestBody"),
+        saveStatus: document.getElementById("saveStatus"),
+        addItemForm: document.getElementById("addItemForm"),
+        inputName: document.getElementById("inputName"),
+        inputMaterial: document.getElementById("inputMaterial"),
+        inputQty: document.getElementById("inputQty"),
+        inputProvider: document.getElementById("inputProvider"),
+        inputRecipient: document.getElementById("inputRecipient"),
+        inputNote: document.getElementById("inputNote"),
+        btnUndo: document.getElementById("btnUndo"),
+        btnDuplicateForm: document.getElementById("btnDuplicateForm"),
+        printOrientation: document.getElementById("printOrientation"),
+        dynamicPrintStyle: document.getElementById("dynamicPrintStyle"),
+        btnPrint: document.getElementById("btnPrint"),
+        btnPrintSheet: document.getElementById("btnPrintSheet"),
+        btnPrintAllForms: document.getElementById("btnPrintAllForms"),
+        batchPrintArea: document.getElementById("batchPrintArea"),
+        btnExportCsv: document.getElementById("btnExportCsv"),
+        btnCopyText: document.getElementById("btnCopyText"),
+        btnExportAllCsv: document.getElementById("btnExportAllCsv"),
+        btnBackupJson: document.getElementById("btnBackupJson"),
+        btnImportJson: document.getElementById("btnImportJson"),
+        importJsonFile: document.getElementById("importJsonFile"),
+        dbFormCount: document.getElementById("dbFormCount"),
+        dbSearchInput: document.getElementById("dbSearchInput"),
+        dbFilterHint: document.getElementById("dbFilterHint"),
+        dbTableBody: document.getElementById("dbTableBody"),
+        toast: document.getElementById("toast"),
+        printTimestamp: document.getElementById("printTimestamp")
+      };
+
+      function cloneItems(list) {
+        return list.map((item) => ({ ...item }));
+      }
+
+      function formatTimeNow() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function createFormRecord(dateStr, items) {
+        return {
+          date: dateStr,
+          title: DEFAULT_TITLE,
+          trackingInfo: "",
+          totalBoxes: "",
+          items: Array.isArray(items) ? cloneItems(items) : [],
+          updatedAt: formatTimeNow()
+        };
+      }
+
+      function normalizeItem(item) {
+        return {
+          name: String(item.name ?? ""),
+          material: String(item.material ?? ""),
+          qty: Math.max(1, parseInt(item.qty, 10) || 1),
+          provider: String(item.provider ?? ""),
+          recipient: String(item.recipient ?? ""),
+          note: String(item.note ?? "")
+        };
+      }
+
+      function normalizeForm(dateKey, rawForm) {
+        const formDate = String(rawForm.date || dateKey || DEFAULT_DATE);
+        return {
+          date: formDate,
+          title: String(rawForm.title || DEFAULT_TITLE),
+          trackingInfo: String(rawForm.trackingInfo ?? ""),
+          totalBoxes: rawForm.totalBoxes === "" || rawForm.totalBoxes == null ? "" : String(rawForm.totalBoxes),
+          items: Array.isArray(rawForm.items) ? rawForm.items.map(normalizeItem) : [],
+          updatedAt: String(rawForm.updatedAt || formatTimeNow())
+        };
+      }
+
+      function getCurrentForm() {
+        if (!db.forms[db.activeDate]) {
+          db.forms[db.activeDate] = createFormRecord(db.activeDate, []);
+        }
+        return db.forms[db.activeDate];
+      }
+
+      function getFormTotalPieces(form) {
+        return (form.items || []).reduce((sum, item) => sum + (parseInt(item.qty, 10) || 0), 0);
+      }
+
+      function getSortedDates() {
+        return Object.keys(db.forms).sort((a, b) => b.localeCompare(a));
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove("show");
+        }, 2600);
+      }
+
+      // Undo History
+      function cloneDbSnapshot() {
+        return JSON.parse(JSON.stringify(db));
+      }
+
+      function updateUndoButton() {
+        const count = historyStack.length;
+        els.btnUndo.disabled = count === 0;
+        els.btnUndo.title = count > 0
+          ? `回復上一個指令 (Ctrl+Z)，可回復 ${count} 步`
+          : "回復上一個指令 (目前無可回復紀錄)";
+      }
+
+      function pushHistory() {
+        historyStack.push(cloneDbSnapshot());
+        if (historyStack.length > MAX_HISTORY) {
+          historyStack.shift();
+        }
+        updateUndoButton();
+      }
+
+      function undoLastAction() {
+        if (historyStack.length === 0) {
+          showToast("目前沒有可回復的指令");
+          return;
+        }
+        db = historyStack.pop();
+        editingIndex = null;
+        headerSnapshotArmed = true;
+        saveDb("已回復上一個指令並自動儲存", false);
+        renderAll();
+        updateUndoButton();
+        showToast("已回復上一個指令");
+      }
+
+      // Load & Save Database
+      function loadDb() {
+        try {
+          const rawDb = localStorage.getItem(DB_STORAGE_KEY);
+          if (rawDb) {
+            const parsed = JSON.parse(rawDb);
+            const normalizedForms = {};
+            if (parsed.forms && typeof parsed.forms === "object") {
+              Object.keys(parsed.forms).forEach((dateKey) => {
+                if (dateKey) {
+                  normalizedForms[dateKey] = normalizeForm(dateKey, parsed.forms[dateKey]);
+                }
+              });
+            }
+            if (Object.keys(normalizedForms).length === 0) {
+              normalizedForms[DEFAULT_DATE] = createFormRecord(DEFAULT_DATE, DEFAULT_ITEMS_1209);
+            }
+            let addedPreset = false;
+            if (!normalizedForms[DEFAULT_DATE_1211]) {
+              normalizedForms[DEFAULT_DATE_1211] = createFormRecord(DEFAULT_DATE_1211, DEFAULT_ITEMS_1211);
+              addedPreset = true;
+            }
+            const active = parsed.activeDate && normalizedForms[parsed.activeDate]
+              ? parsed.activeDate
+              : Object.keys(normalizedForms).sort((a, b) => b.localeCompare(a))[0];
+
+            db = {
+              activeDate: active,
+              forms: normalizedForms
+            };
+            if (addedPreset) {
+              saveDb(`已自動匯入 2026-12-11 表單（共 ${Object.keys(db.forms).length} 份表單）`, false);
+            } else {
+              els.saveStatus.textContent = `已載入資料庫（共 ${Object.keys(db.forms).length} 份表單）`;
+            }
+            return;
+          }
+
+          // Migrate from v1 if present
+          const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            const shipDate = (legacy.header && legacy.header.shipDate) || DEFAULT_DATE;
+            const migratedForm = {
+              date: shipDate,
+              title: (legacy.header && legacy.header.title) || DEFAULT_TITLE,
+              trackingInfo: (legacy.header && legacy.header.trackingInfo) || "",
+              totalBoxes: (legacy.header && legacy.header.totalBoxes != null) ? String(legacy.header.totalBoxes) : "",
+              items: Array.isArray(legacy.items) ? legacy.items.map(normalizeItem) : cloneItems(DEFAULT_ITEMS_1209),
+              updatedAt: formatTimeNow()
+            };
+            const forms = { [shipDate]: migratedForm };
+            if (!forms[DEFAULT_DATE_1211]) {
+              forms[DEFAULT_DATE_1211] = createFormRecord(DEFAULT_DATE_1211, DEFAULT_ITEMS_1211);
+            }
+            db = {
+              activeDate: shipDate,
+              forms
+            };
+            saveDb("已自動升級並匯入原有表單至資料庫", false);
+            return;
+          }
+
+          // Fresh init with 12/09 & 12/11
+          db = {
+            activeDate: DEFAULT_DATE_1211,
+            forms: {
+              [DEFAULT_DATE]: createFormRecord(DEFAULT_DATE, DEFAULT_ITEMS_1209),
+              [DEFAULT_DATE_1211]: createFormRecord(DEFAULT_DATE_1211, DEFAULT_ITEMS_1211)
+            }
+          };
+          saveDb("已建立 12/09 與 12/11 預設表單資料庫", false);
+        } catch (err) {
+          console.error("讀取資料庫失敗：", err);
+          db = {
+            activeDate: DEFAULT_DATE_1211,
+            forms: {
+              [DEFAULT_DATE]: createFormRecord(DEFAULT_DATE, DEFAULT_ITEMS_1209),
+              [DEFAULT_DATE_1211]: createFormRecord(DEFAULT_DATE_1211, DEFAULT_ITEMS_1211)
+            }
+          };
+          els.saveStatus.textContent = "本機資料異常，已載入預設表單";
+        }
+      }
+
+      function saveDb(statusText, touchCurrentTimestamp = true) {
+        if (touchCurrentTimestamp && db.forms[db.activeDate]) {
+          db.forms[db.activeDate].updatedAt = formatTimeNow();
+        }
+        try {
+          localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(db));
+          els.saveStatus.textContent = statusText || `已自動儲存 (${formatTimeNow().slice(11)})`;
+        } catch (err) {
+          console.error("寫入 localStorage 失敗：", err);
+          els.saveStatus.textContent = "本機儲存空間不足或受限";
+          showToast("警告：無法寫入瀏覽器 localStorage");
+        }
+      }
+
+      // Switch or Create Form by Date
+      function switchOrCreateDateForm(newDate, options = {}) {
+        const dateStr = String(newDate || "").trim();
+        if (!dateStr) return;
+
+        if (dateStr === db.activeDate && db.forms[dateStr]) {
+          return;
+        }
+
+        pushHistory();
+        const isNew = !db.forms[dateStr];
+        if (isNew) {
+          const baseItems = options.cloneFrom ? cloneItems(options.cloneFrom.items) : [];
+          const newForm = createFormRecord(dateStr, baseItems);
+          if (options.cloneFrom) {
+            newForm.trackingInfo = options.cloneFrom.trackingInfo || "";
+            newForm.totalBoxes = options.cloneFrom.totalBoxes || "";
+          }
+          db.forms[dateStr] = newForm;
+        }
+
+        db.activeDate = dateStr;
+        editingIndex = null;
+        headerSnapshotArmed = true;
+        saveDb(isNew ? `已建立新表單 (${dateStr})` : `已切換至 ${dateStr} 表單`, false);
+        renderAll();
+        showToast(
+          isNew
+            ? (options.cloneFrom ? `已複製表單並建立 ${dateStr} 新表單` : `已建立 ${dateStr} 新表單並存入資料庫`)
+            : `已切換至 ${dateStr} 表單`
+        );
+      }
+
+      // Render Functions
+      function renderDateControls() {
+        const form = getCurrentForm();
+        const dates = getSortedDates();
+
+        els.shipDate.value = db.activeDate;
+        els.activeFormBadge.textContent = `目前表單：${db.activeDate}`;
+        els.addFormTargetDate.textContent = `寫入表單：${db.activeDate}`;
+        els.sheetDateDisplay.textContent = db.activeDate;
+
+        els.quickDateSelect.innerHTML = dates
+          .map((d) => {
+            const f = db.forms[d];
+            const pcs = getFormTotalPieces(f);
+            const selected = d === db.activeDate ? "selected" : "";
+            return `<option value="${escapeHtml(d)}" ${selected}>${escapeHtml(d)}（${f.items.length} 項 / ${pcs} pcs）</option>`;
+          })
+          .join("");
+
+        els.trackingInfo.value = form.trackingInfo || "";
+        els.totalBoxes.value = form.totalBoxes === "" || form.totalBoxes == null ? "" : String(form.totalBoxes);
+        els.totalPieces.textContent = `${getFormTotalPieces(form)} pcs`;
+      }
+
+      function renderTable() {
+        const form = getCurrentForm();
+        els.totalPieces.textContent = `${getFormTotalPieces(form)} pcs`;
+
+        if (form.items.length === 0) {
+          els.manifestBody.innerHTML = `
+            <tr class="empty-row">
+              <td colspan="8">「${escapeHtml(db.activeDate)}」表單目前沒有物料明細，請由上方表單新增項目。</td>
+            </tr>
+          `;
+          return;
+        }
+
+        const rowsHtml = form.items
+          .map((item, idx) => {
+            const seq = idx + 1;
+            if (editingIndex === idx) {
+              return `
+                <tr class="editing-row" data-index="${idx}">
+                  <td class="col-index">${seq}</td>
+                  <td class="col-name">
+                    <input type="text" class="inline-input" data-field="name" value="${escapeHtml(item.name)}" />
+                  </td>
+                  <td class="col-material">
+                    <input type="text" class="inline-input" data-field="material" value="${escapeHtml(item.material)}" />
+                  </td>
+                  <td class="col-qty">
+                    <input type="number" min="1" step="1" class="inline-input qty-input" data-field="qty" value="${escapeHtml(item.qty)}" />
+                  </td>
+                  <td class="col-provider">
+                    <input type="text" class="inline-input" data-field="provider" value="${escapeHtml(item.provider)}" />
+                  </td>
+                  <td class="col-recipient">
+                    <input type="text" class="inline-input" data-field="recipient" value="${escapeHtml(item.recipient)}" />
+                  </td>
+                  <td class="col-note">
+                    <input type="text" class="inline-input" data-field="note" value="${escapeHtml(item.note)}" />
+                  </td>
+                  <td class="col-actions no-print">
+                    <div class="action-group">
+                      <button type="button" class="btn-sm btn-primary" data-action="save" data-index="${idx}">儲存</button>
+                      <button type="button" class="btn-sm" data-action="cancel" data-index="${idx}">取消</button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }
+
+            return `
+              <tr data-index="${idx}">
+                <td class="col-index">${seq}</td>
+                <td class="col-name">${escapeHtml(item.name)}</td>
+                <td class="col-material">${escapeHtml(item.material)}</td>
+                <td class="col-qty">${escapeHtml(item.qty)}</td>
+                <td class="col-provider">${escapeHtml(item.provider)}</td>
+                <td class="col-recipient">${escapeHtml(item.recipient)}</td>
+                <td class="col-note">${escapeHtml(item.note)}</td>
+                <td class="col-actions no-print">
+                  <div class="action-group">
+                    <button type="button" class="btn-sm" data-action="up" data-index="${idx}" title="上移" ${idx === 0 ? "disabled" : ""}>↑</button>
+                    <button type="button" class="btn-sm" data-action="down" data-index="${idx}" title="下移" ${idx === form.items.length - 1 ? "disabled" : ""}>↓</button>
+                    <button type="button" class="btn-sm" data-action="edit" data-index="${idx}">編輯</button>
+                    <button type="button" class="btn-sm btn-danger" data-action="delete" data-index="${idx}">刪除</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        els.manifestBody.innerHTML = rowsHtml;
+
+        if (editingIndex !== null) {
+          const nameInput = els.manifestBody.querySelector('tr.editing-row input[data-field="name"]');
+          if (nameInput) nameInput.focus();
+        }
+      }
+
+      function renderDatabase() {
+        const allDates = getSortedDates();
+        const totalForms = allDates.length;
+
+        els.dbFormCount.textContent = `${totalForms} 份`;
+
+        const keyword = els.dbSearchInput.value.trim().toLowerCase();
+        const matchedDates = allDates.filter((d) => {
+          if (!keyword) return true;
+          const f = db.forms[d];
+          const headerText = `${f.date} ${f.trackingInfo} ${f.totalBoxes}`.toLowerCase();
+          if (headerText.includes(keyword)) return true;
+          return f.items.some((item) =>
+            `${item.name} ${item.material} ${item.provider} ${item.recipient} ${item.note}`
+              .toLowerCase()
+              .includes(keyword)
+          );
+        });
+
+        els.dbFilterHint.textContent = keyword
+          ? `符合搜尋條件：${matchedDates.length} / ${totalForms} 份表單`
+          : `顯示全部 ${totalForms} 份表單（依日期由新到舊排列）`;
+
+        if (matchedDates.length === 0) {
+          els.dbTableBody.innerHTML = `
+            <tr class="empty-row">
+              <td colspan="7">資料庫中找不到符合「${escapeHtml(els.dbSearchInput.value.trim())}」的表單。</td>
+            </tr>
+          `;
+          return;
+        }
+
+        els.dbTableBody.innerHTML = matchedDates
+          .map((d) => {
+            const f = db.forms[d];
+            const isActive = d === db.activeDate;
+            const pcs = getFormTotalPieces(f);
+            return `
+              <tr class="${isActive ? "db-active-row" : ""}" data-date="${escapeHtml(d)}">
+                <td class="db-date-cell">
+                  ${escapeHtml(d)}
+                  ${isActive ? '<span class="active-pill" style="margin-left:6px;">檢視中</span>' : ""}
+                </td>
+                <td>${escapeHtml(f.trackingInfo || "—")}</td>
+                <td class="db-num-cell">${f.items.length}</td>
+                <td class="db-num-cell">${escapeHtml(f.totalBoxes === "" ? "—" : f.totalBoxes)}</td>
+                <td class="db-num-cell">${pcs} pcs</td>
+                <td class="db-time-cell">${escapeHtml(f.updatedAt || "—")}</td>
+                <td style="text-align:center; white-space:nowrap;">
+                  <div class="action-group">
+                    <button type="button" class="btn-sm ${isActive ? "" : "btn-primary"}" data-db-action="open" data-date="${escapeHtml(d)}" ${isActive ? "disabled" : ""}>
+                      ${isActive ? "目前表單" : "切換檢視"}
+                    </button>
+                    <button type="button" class="btn-sm" data-db-action="print" data-date="${escapeHtml(d)}">
+                      列印
+                    </button>
+                    <button type="button" class="btn-sm btn-danger" data-db-action="delete" data-date="${escapeHtml(d)}" ${totalForms <= 1 ? "disabled title='至少須保留一份表單'" : ""}>
+                      刪除表單
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      function renderAll() {
+        renderDateControls();
+        renderTable();
+        renderDatabase();
+      }
+
+      // Inline Edit Save
+      function saveEditingRow(idx) {
+        const form = getCurrentForm();
+        const row = els.manifestBody.querySelector(`tr[data-index="${idx}"]`);
+        if (!row) return;
+
+        const nameVal = row.querySelector('input[data-field="name"]').value;
+        const materialVal = row.querySelector('input[data-field="material"]').value;
+        const qtyRaw = row.querySelector('input[data-field="qty"]').value;
+        const providerVal = row.querySelector('input[data-field="provider"]').value;
+        const recipientVal = row.querySelector('input[data-field="recipient"]').value;
+        const noteVal = row.querySelector('input[data-field="note"]').value;
+
+        if (!nameVal.trim()) {
+          showToast("「名稱」不可為空白");
+          row.querySelector('input[data-field="name"]').focus();
+          return;
+        }
+
+        const qty = parseInt(qtyRaw, 10);
+        if (!Number.isInteger(qty) || qty < 1) {
+          showToast("「數量」必須為正整數");
+          row.querySelector('input[data-field="qty"]').focus();
+          return;
+        }
+
+        pushHistory();
+        form.items[idx] = {
+          name: nameVal,
+          material: materialVal,
+          qty: qty,
+          provider: providerVal,
+          recipient: recipientVal,
+          note: noteVal
+        };
+
+        editingIndex = null;
+        saveDb();
+        renderAll();
+        showToast(`已更新第 ${idx + 1} 項`);
+      }
+
+      // Date Switcher Events
+      els.shipDate.addEventListener("change", () => {
+        if (!els.shipDate.value) {
+          els.shipDate.value = db.activeDate;
+          return;
+        }
+        switchOrCreateDateForm(els.shipDate.value);
+      });
+
+      els.quickDateSelect.addEventListener("change", () => {
+        switchOrCreateDateForm(els.quickDateSelect.value);
+      });
+
+      els.btnDuplicateForm.addEventListener("click", () => {
+        const targetDate = prompt("請輸入要建立的新預計寄出日期（格式 YYYY-MM-DD）：", db.activeDate);
+        if (targetDate === null) return;
+        const cleaned = targetDate.trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(cleaned)) {
+          showToast("日期格式不正確，請輸入 YYYY-MM-DD（例如 2026-12-16）");
+          return;
+        }
+        if (db.forms[cleaned]) {
+          if (!confirm(`日期 ${cleaned} 已有表單，要直接切換過去檢視嗎？`)) return;
+          switchOrCreateDateForm(cleaned);
+          return;
+        }
+        switchOrCreateDateForm(cleaned, { cloneFrom: getCurrentForm() });
+      });
+
+      // Header Auto-Save Listeners (with Undo snapshot per edit session)
+      function recordHeaderBeforeChange() {
+        if (headerSnapshotArmed) {
+          pushHistory();
+          headerSnapshotArmed = false;
+        }
+      }
+
+      [els.trackingInfo, els.totalBoxes].forEach((input) => {
+        input.addEventListener("focus", () => {
+          headerSnapshotArmed = true;
+        });
+        input.addEventListener("blur", () => {
+          headerSnapshotArmed = true;
+        });
+      });
+
+      els.trackingInfo.addEventListener("input", () => {
+        recordHeaderBeforeChange();
+        getCurrentForm().trackingInfo = els.trackingInfo.value;
+        saveDb();
+        renderDatabase();
+      });
+
+      els.totalBoxes.addEventListener("input", () => {
+        recordHeaderBeforeChange();
+        const val = els.totalBoxes.value.trim();
+        getCurrentForm().totalBoxes = val === "" ? "" : String(Math.max(0, parseInt(val, 10) || 0));
+        saveDb();
+        renderDatabase();
+      });
+
+      // Undo Controls
+      els.btnUndo.addEventListener("click", undoLastAction);
+
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
+          const activeTag = document.activeElement && document.activeElement.tagName;
+          if (activeTag !== "INPUT" && activeTag !== "TEXTAREA") {
+            e.preventDefault();
+            undoLastAction();
+          }
+        }
+      });
+
+      // Table Action Delegation
+      els.manifestBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const idx = parseInt(btn.dataset.index, 10);
+        if (Number.isNaN(idx)) return;
+
+        const form = getCurrentForm();
+
+        if (action === "edit") {
+          editingIndex = idx;
+          renderTable();
+        } else if (action === "cancel") {
+          editingIndex = null;
+          renderTable();
+        } else if (action === "save") {
+          saveEditingRow(idx);
+        } else if (action === "delete") {
+          const item = form.items[idx];
+          if (confirm(`確定要刪除第 ${idx + 1} 項「${item.name}」嗎？`)) {
+            pushHistory();
+            form.items.splice(idx, 1);
+            if (editingIndex === idx) editingIndex = null;
+            else if (editingIndex !== null && editingIndex > idx) editingIndex--;
+            saveDb();
+            renderAll();
+            showToast("已刪除項目並重新編碼");
+          }
+        } else if (action === "up" && idx > 0) {
+          pushHistory();
+          const temp = form.items[idx - 1];
+          form.items[idx - 1] = form.items[idx];
+          form.items[idx] = temp;
+          editingIndex = null;
+          saveDb();
+          renderAll();
+        } else if (action === "down" && idx < form.items.length - 1) {
+          pushHistory();
+          const temp = form.items[idx + 1];
+          form.items[idx + 1] = form.items[idx];
+          form.items[idx] = temp;
+          editingIndex = null;
+          saveDb();
+          renderAll();
+        }
+      });
+
+      // Keyboard shortcuts for inline edit row
+      els.manifestBody.addEventListener("keydown", (e) => {
+        if (editingIndex === null) return;
+        if (e.key === "Enter") {
+          e.preventDefault();
+          saveEditingRow(editingIndex);
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          editingIndex = null;
+          renderTable();
+        }
+      });
+
+      // Add New Item
+      els.addItemForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nameVal = els.inputName.value;
+        const materialVal = els.inputMaterial.value;
+        const qty = parseInt(els.inputQty.value, 10);
+        const providerVal = els.inputProvider.value;
+        const recipientVal = els.inputRecipient.value;
+        const noteVal = els.inputNote.value;
+
+        if (!nameVal.trim()) {
+          showToast("請輸入「名稱」");
+          els.inputName.focus();
+          return;
+        }
+        if (!Number.isInteger(qty) || qty < 1) {
+          showToast("「數量」必須為正整數");
+          els.inputQty.focus();
+          return;
+        }
+
+        pushHistory();
+        const form = getCurrentForm();
+        form.items.push({
+          name: nameVal,
+          material: materialVal,
+          qty: qty,
+          provider: providerVal,
+          recipient: recipientVal,
+          note: noteVal
+        });
+
+        editingIndex = null;
+        saveDb();
+        renderAll();
+
+        els.addItemForm.reset();
+        els.inputQty.value = "1";
+        els.inputName.focus();
+        showToast(`已新增至「${db.activeDate}」表單第 ${form.items.length} 項`);
+      });
+
+      // Print Helpers
+      function applyPrintOrientation() {
+        const dir = els.printOrientation.value === "portrait" ? "portrait" : "landscape";
+        els.dynamicPrintStyle.textContent = `@page { size: A4 ${dir}; margin: 12mm; }`;
+      }
+
+      els.printOrientation.addEventListener("change", applyPrintOrientation);
+
+      function buildPrintableSheetHtml(form, timestamp) {
+        const totalPcs = getFormTotalPieces(form);
+        const rows = form.items.length
+          ? form.items
+              .map(
+                (item, idx) => `
+                  <tr>
+                    <td class="col-index">${idx + 1}</td>
+                    <td class="col-name">${escapeHtml(item.name)}</td>
+                    <td class="col-material">${escapeHtml(item.material)}</td>
+                    <td class="col-qty">${escapeHtml(item.qty)}</td>
+                    <td class="col-provider">${escapeHtml(item.provider)}</td>
+                    <td class="col-recipient">${escapeHtml(item.recipient)}</td>
+                    <td class="col-note">${escapeHtml(item.note)}</td>
+                  </tr>
+                `
+              )
+              .join("")
+          : `<tr class="empty-row"><td colspan="7">（此表單目前無物料明細）</td></tr>`;
+
+        return `
+          <div class="sheet print-sheet-page">
+            <div class="sheet-header">
+              <div class="sheet-title-wrap">
+                <h2 class="sheet-title">${escapeHtml(form.title || DEFAULT_TITLE)}</h2>
+                <div class="sheet-subtitle">Sample Material Return Manifest</div>
+              </div>
+            </div>
+            <section class="meta-grid">
+              <div class="meta-field">
+                <label>預計寄出日期</label>
+                <div class="meta-date-display">${escapeHtml(form.date)}</div>
+              </div>
+              <div class="meta-field">
+                <label>快遞公司 / 單號</label>
+                <div class="meta-date-display">${escapeHtml(form.trackingInfo || "")}</div>
+              </div>
+              <div class="meta-field">
+                <label>總箱數</label>
+                <div class="meta-date-display">${escapeHtml(form.totalBoxes === "" ? "" : form.totalBoxes)}</div>
+              </div>
+              <div class="meta-field meta-total">
+                <label>總件數（自動加總）</label>
+                <div class="meta-total-value">${totalPcs} pcs</div>
+              </div>
+            </section>
+            <section class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="col-index">序號</th>
+                    <th class="col-name">名稱</th>
+                    <th class="col-material">主要材質</th>
+                    <th class="col-qty">數量</th>
+                    <th class="col-provider">提供者</th>
+                    <th class="col-recipient">收件人</th>
+                    <th class="col-note">備注</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </section>
+            <div class="print-footer">
+              <span>製表人簽核：____________________</span>
+              <span>收件確認：____________________</span>
+              <span>列印時間：${escapeHtml(timestamp)}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function printSingleForm(dateStr) {
+        const form = dateStr && db.forms[dateStr] ? db.forms[dateStr] : getCurrentForm();
+        if (editingIndex !== null) {
+          editingIndex = null;
+          renderTable();
+        }
+        applyPrintOrientation();
+        const now = formatTimeNow();
+        if (!dateStr || dateStr === db.activeDate) {
+          document.body.classList.remove("printing-all");
+          els.printTimestamp.textContent = `列印時間：${now}`;
+          window.print();
+          return;
+        }
+        els.batchPrintArea.innerHTML = buildPrintableSheetHtml(form, now);
+        document.body.classList.add("printing-all");
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove("printing-all");
+          els.batchPrintArea.innerHTML = "";
+        }, 300);
+      }
+
+      function printAllDatabaseForms() {
+        const dates = getSortedDates();
+        if (dates.length === 0) {
+          showToast("資料庫中沒有可列印的表單");
+          return;
+        }
+        applyPrintOrientation();
+        const now = formatTimeNow();
+        els.batchPrintArea.innerHTML = dates
+          .map((d) => buildPrintableSheetHtml(db.forms[d], now))
+          .join("");
+        document.body.classList.add("printing-all");
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove("printing-all");
+          els.batchPrintArea.innerHTML = "";
+        }, 300);
+      }
+
+      window.addEventListener("afterprint", () => {
+        document.body.classList.remove("printing-all");
+        els.batchPrintArea.innerHTML = "";
+      });
+
+      els.btnPrint.addEventListener("click", () => printSingleForm());
+      els.btnPrintSheet.addEventListener("click", () => printSingleForm());
+      els.btnPrintAllForms.addEventListener("click", printAllDatabaseForms);
+
+      // CSV Helper
+      function csvEscape(val) {
+        const str = String(val ?? "");
+        if (/[",\r\n]/.test(str)) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      }
+
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // Export Current Form CSV
+      els.btnExportCsv.addEventListener("click", () => {
+        const form = getCurrentForm();
+        const totalPcs = getFormTotalPieces(form);
+        const lines = [
+          ["標題", form.title || DEFAULT_TITLE],
+          ["預計寄出日期", form.date],
+          ["快遞公司 / 單號", form.trackingInfo || ""],
+          ["總箱數", form.totalBoxes === "" ? "" : form.totalBoxes],
+          ["總件數", `${totalPcs} pcs`],
+          [],
+          ["序號", "名稱", "主要材質", "數量", "提供者", "收件人", "備注"]
+        ];
+
+        form.items.forEach((item, idx) => {
+          lines.push([
+            idx + 1,
+            item.name,
+            item.material,
+            item.qty,
+            item.provider,
+            item.recipient,
+            item.note
+          ]);
+        });
+
+        const csvContent = "\uFEFF" + lines.map((row) => row.map(csvEscape).join(",")).join("\r\n");
+        const dateTag = form.date.replace(/[^0-9-]/g, "");
+        downloadFile(csvContent, `樣品物料返台明細_${dateTag}.csv`, "text/csv;charset=utf-8;");
+        showToast(`已匯出 ${form.date} 表單 CSV（含 UTF-8 BOM）`);
+      });
+
+      // Copy Current Form Plain Text / Table
+      els.btnCopyText.addEventListener("click", async () => {
+        const form = getCurrentForm();
+        const totalPcs = getFormTotalPieces(form);
+        const headerLines = [
+          `【${form.title || DEFAULT_TITLE}】`,
+          `預計寄出日期：${form.date}`,
+          `快遞公司 / 單號：${form.trackingInfo || "未填寫"}`,
+          `總箱數：${form.totalBoxes === "" ? "未填寫" : form.totalBoxes}`,
+          `總件數：${totalPcs} pcs`,
+          "",
+          ["序號", "名稱", "主要材質", "數量", "提供者", "收件人", "備注"].join("\t")
+        ];
+
+        const itemLines = form.items.map((item, idx) =>
+          [idx + 1, item.name, item.material, item.qty, item.provider, item.recipient, item.note].join("\t")
+        );
+
+        const text = headerLines.concat(itemLines).join("\n");
+
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          showToast("已複製純文字表格至剪貼簿，可直接貼到 Email 或 Notes");
+        } catch (err) {
+          console.error("複製失敗：", err);
+          showToast("複製失敗，請檢查瀏覽器剪貼簿權限");
+        }
+      });
+
+      // Database Search & Actions
+      els.dbSearchInput.addEventListener("input", renderDatabase);
+
+      els.dbTableBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-db-action]");
+        if (!btn) return;
+        const action = btn.dataset.dbAction;
+        const targetDate = btn.dataset.date;
+        if (!targetDate || !db.forms[targetDate]) return;
+
+        if (action === "open") {
+          switchOrCreateDateForm(targetDate);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (action === "print") {
+          printSingleForm(targetDate);
+        } else if (action === "delete") {
+          const allDates = getSortedDates();
+          if (allDates.length <= 1) {
+            showToast("至少須保留一份表單");
+            return;
+          }
+          if (!confirm(`確定要從資料庫永久刪除「${targetDate}」這份表單嗎？（可使用「回復上一步」復原）`)) {
+            return;
+          }
+          pushHistory();
+          delete db.forms[targetDate];
+          if (db.activeDate === targetDate) {
+            db.activeDate = getSortedDates()[0];
+          }
+          editingIndex = null;
+          saveDb(`已刪除 ${targetDate} 表單`, false);
+          renderAll();
+          showToast(`已從資料庫刪除 ${targetDate} 表單`);
+        }
+      });
+
+      // Export All Database Forms as One Combined CSV
+      els.btnExportAllCsv.addEventListener("click", () => {
+        const dates = getSortedDates();
+        const lines = [
+          ["預計寄出日期", "快遞公司 / 單號", "總箱數", "序號", "名稱", "主要材質", "數量", "提供者", "收件人", "備注"]
+        ];
+
+        dates.forEach((d) => {
+          const f = db.forms[d];
+          if (f.items.length === 0) {
+            lines.push([f.date, f.trackingInfo || "", f.totalBoxes, "", "(無明細項目)", "", 0, "", "", ""]);
+          } else {
+            f.items.forEach((item, idx) => {
+              lines.push([
+                f.date,
+                f.trackingInfo || "",
+                f.totalBoxes,
+                idx + 1,
+                item.name,
+                item.material,
+                item.qty,
+                item.provider,
+                item.recipient,
+                item.note
+              ]);
+            });
+          }
+        });
+
+        const csvContent = "\uFEFF" + lines.map((row) => row.map(csvEscape).join(",")).join("\r\n");
+        const stamp = formatTimeNow().slice(0, 10);
+        downloadFile(csvContent, `物料返台明細資料庫_全部匯整_${stamp}.csv`, "text/csv;charset=utf-8;");
+        showToast(`已匯出全部 ${dates.length} 份表單 CSV 資料庫`);
+      });
+
+      // Backup & Import Database JSON
+      els.btnBackupJson.addEventListener("click", () => {
+        const stamp = formatTimeNow().slice(0, 10);
+        downloadFile(JSON.stringify(db, null, 2), `物料返台明細資料庫備份_${stamp}.json`, "application/json;charset=utf-8;");
+        showToast("已下載資料庫 JSON 備份檔");
+      });
+
+      els.btnImportJson.addEventListener("click", () => {
+        els.importJsonFile.value = "";
+        els.importJsonFile.click();
+      });
+
+      els.importJsonFile.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result || ""));
+            if (!imported || typeof imported.forms !== "object" || Object.keys(imported.forms).length === 0) {
+              throw new Error("檔案中沒有有效的表單資料庫內容");
+            }
+            pushHistory();
+            const mergedCount = { added: 0, updated: 0 };
+            Object.keys(imported.forms).forEach((dateKey) => {
+              if (!dateKey) return;
+              if (db.forms[dateKey]) mergedCount.updated++;
+              else mergedCount.added++;
+              db.forms[dateKey] = normalizeForm(dateKey, imported.forms[dateKey]);
+            });
+            if (imported.activeDate && db.forms[imported.activeDate]) {
+              db.activeDate = imported.activeDate;
+            }
+            editingIndex = null;
+            saveDb("已匯入資料庫備份", false);
+            renderAll();
+            showToast(`匯入完成：新增 ${mergedCount.added} 份、更新 ${mergedCount.updated} 份表單`);
+          } catch (err) {
+            console.error("匯入 JSON 失敗：", err);
+            showToast(`匯入失敗：${err.message || "JSON 格式不正確"}`);
+          }
+        };
+        reader.readAsText(file, "utf-8");
+      });
+
+      // Initialize
+      loadDb();
+      renderAll();
+      updateUndoButton();
+    })();
+  </script>
+</body>
+</html>
